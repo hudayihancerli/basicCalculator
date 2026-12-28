@@ -1,51 +1,74 @@
 #include <stdio.h>
-#include <string.h>
+#include <stdlib.h>
 
-int main (){
-	printf("hi.\n");
+static void clear_input(void)
+{
+    int character;
+    while ((character = getchar()) != '\n' && character != EOF) {
+    }
+}
 
-	float num1 = 0;
-	float *p1;
-	p1 = &num1;
+static int read_double(const char *prompt, double *value)
+{
+    printf("%s", prompt);
+    if (scanf("%lf", value) == 1) {
+        clear_input();
+        return 1;
+    }
 
-	float num2 = 0;
-	float *p2;
-	p2 = &num2;
+    clear_input();
+    return 0;
+}
 
-	float result = 0.0;
-	float *pr;
-	pr = &result;
+int main(void)
+{
+    double first;
+    double second;
+    double result;
+    char operation;
 
-	char operration = '*';
-	char *po;
-	po = &operration;
-	
-	printf("1.sayi: ");
-	scanf("%f", p1);
-	
-	printf("2.sayi: ");
-	scanf("%f", p2);
-	
-	printf("operration: ");
-	scanf("%s",po);
+    printf("Basit Hesap Makinesi\n");
+    printf("=====================\n");
 
-	if(*po == '+'){
-		*pr = *p1 + *p2;
-		printf("\nsonuc: %d ", result);
-	}else if(*po == '-'){
-		*pr = *p1 - *p2;
-		printf("\nsonuc: %f ", result);
-	}else if(*po == '*'){
-		*pr = *p1 * *p2;
-		printf("\nsonuc: %f ", result);
-	}else if(*po == '/'){
-		*pr = *p1 / *p2;
-		printf("\nsonuc: %f ", result);
-	}else{
-		printf("Hata");
-	}	
+    if (!read_double("1. sayi: ", &first)) {
+        printf("Hata: Gecerli bir sayi giriniz.\n");
+        return EXIT_FAILURE;
+    }
 
-	scanf("%p", p1);
+    if (!read_double("2. sayi: ", &second)) {
+        printf("Hata: Gecerli bir sayi giriniz.\n");
+        return EXIT_FAILURE;
+    }
 
-	return 0;
+    printf("Islem (+, -, *, /): ");
+    if (scanf(" %c", &operation) != 1) {
+        printf("Hata: Gecerli bir islem giriniz.\n");
+        return EXIT_FAILURE;
+    }
+    clear_input();
+
+    switch (operation) {
+        case '+':
+            result = first + second;
+            break;
+        case '-':
+            result = first - second;
+            break;
+        case '*':
+            result = first * second;
+            break;
+        case '/':
+            if (second == 0.0) {
+                printf("Hata: Bir sayi sifira bolunemez.\n");
+                return EXIT_FAILURE;
+            }
+            result = first / second;
+            break;
+        default:
+            printf("Hata: Desteklenmeyen islem '%c'.\n", operation);
+            return EXIT_FAILURE;
+    }
+
+    printf("Sonuc: %.10g\n", result);
+    return EXIT_SUCCESS;
 }
