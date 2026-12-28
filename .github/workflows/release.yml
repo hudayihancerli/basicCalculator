@@ -1,0 +1,45 @@
+name: BasicCalculator Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Linux
+        run: |
+          make
+          chmod +x basicCalculator
+      - name: Build Windows
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64
+          x86_64-w64-mingw32-gcc -std=c11 -Wall -Wextra -Wpedantic -O2 code.c -o basicCalculator.exe
+      - name: Package
+        run: |
+          mkdir -p dist
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          packages = {
+              "BasicCalculator-v1.0.0-linux-x64.zip": ("basicCalculator",),
+              "BasicCalculator-v1.0.0-win-x64.zip": ("basicCalculator.exe",),
+          }
+          dist = Path("dist")
+          for name, files in packages.items():
+              with ZipFile(dist / name, "w", ZIP_DEFLATED) as archive:
+                  for file in files:
+                      archive.write(file, arcname=file)
+          PY
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip

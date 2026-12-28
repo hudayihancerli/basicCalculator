@@ -20,6 +20,33 @@ static int read_double(const char *prompt, double *value)
     return 0;
 }
 
+static int calculate(double *first, double *second, char *operation, double *result)
+{
+    switch (*operation) {
+        case '+':
+            *result = *first + *second;
+            break;
+        case '-':
+            *result = *first - *second;
+            break;
+        case '*':
+            *result = *first * *second;
+            break;
+        case '/':
+            if (*second == 0.0) {
+                printf("Hata: Bir sayi sifira bolunemez.\n");
+                return 0;
+            }
+            *result = *first / *second;
+            break;
+        default:
+            printf("Hata: Desteklenmeyen islem '%c'.\n", *operation);
+            return 0;
+    }
+
+    return 1;
+}
+
 int main(void)
 {
     double first;
@@ -47,26 +74,8 @@ int main(void)
     }
     clear_input();
 
-    switch (operation) {
-        case '+':
-            result = first + second;
-            break;
-        case '-':
-            result = first - second;
-            break;
-        case '*':
-            result = first * second;
-            break;
-        case '/':
-            if (second == 0.0) {
-                printf("Hata: Bir sayi sifira bolunemez.\n");
-                return EXIT_FAILURE;
-            }
-            result = first / second;
-            break;
-        default:
-            printf("Hata: Desteklenmeyen islem '%c'.\n", operation);
-            return EXIT_FAILURE;
+    if (!calculate(&first, &second, &operation, &result)) {
+        return EXIT_FAILURE;
     }
 
     printf("Sonuc: %.10g\n", result);

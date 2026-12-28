@@ -25,6 +25,17 @@ make
 ./basicCalculator
 ```
 
+## Pointer kullanımı
+
+Hesaplama, `calculate` fonksiyonunda şu pointer parametreleriyle yapılır:
+
+- `double *first`
+- `double *second`
+- `char *operation`
+- `double *result`
+
+Bu yapı orijinal C örneğinin pointer tabanlı yaklaşımını korur ve sıfıra bölme gibi hata yollarını güvenli biçimde yönetir.
+
 Windows MinGW veya Clang kullanımı için:
 
 ```powershell
